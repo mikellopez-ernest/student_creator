@@ -10,5 +10,6 @@ const CONFIG_ = {
   contactsSheetName: 'new_student_form_contacts',
   configSheetName: 'new_student_config',
   directiveTeamEmail: 'equip_directiu@iernestlluch.cat',
+  secretariaEmail: 'secretaria@iernestlluch.cat',
   dinantiaDefaultBaseUrl: 'https://app.dinantia.com/api/web'
 };

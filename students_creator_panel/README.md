@@ -37,6 +37,7 @@ Google Workspace users are created in `/Alumnes` with the initial password `inst
 After the Google Workspace user, Dinantia user, and student-registry row are created, the panel sends a summary email to:
 
 - `equip_directiu@iernestlluch.cat`
+- `secretaria@iernestlluch.cat`
 - The selected course's `email_coord`
 - The selected course's `email_digi`
 

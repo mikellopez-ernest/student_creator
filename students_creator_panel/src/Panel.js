@@ -589,6 +589,7 @@ function getNewStudentConfigByCourse_(course) {
 function sendStudentCreatedNotification_(student, contacts, institutionalEmail, groupIds, dinantiaGroups, studentConfig, studentRegistry) {
   const recipients = uniqueEmails_([
     CONFIG_.directiveTeamEmail,
+    CONFIG_.secretariaEmail,
     studentConfig.emailCoord,
     studentConfig.emailDigi
   ]);

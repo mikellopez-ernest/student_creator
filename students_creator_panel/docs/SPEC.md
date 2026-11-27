@@ -480,6 +480,7 @@ The contact `relation` value is not sent to Dinantia because it is not a documen
 After both external accounts and the registry row are created, the panel sends a summary email to:
 
 - `equip_directiu@iernestlluch.cat`
+- `secretaria@iernestlluch.cat`
 - `email_coord` for the selected level in `new_student_config`
 - `email_digi` for the selected level in `new_student_config`
 
