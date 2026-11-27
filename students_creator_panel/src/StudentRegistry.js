@@ -56,6 +56,7 @@ function prepareStudentRegistryCreation_(student, contacts, institutionalEmail, 
   const placement = getStudentRegistryPlacement_(student.level);
   const className = resolveStudentRegistryClass_(placement, groupIds, dinantiaGroups);
   const optionSubjects = resolveStudentRegistryOptions_(placement.sheetName, groupIds);
+  const birthdate = parseStudentBirthdate_(student.birthdate);
   const spreadsheet = openLogicalTableSpreadsheet_(CONFIG_.studentRegistryLogicalTable);
 
   assertStudentRegistryIdAvailable_(spreadsheet, student.id);
@@ -70,6 +71,7 @@ function prepareStudentRegistryCreation_(student, contacts, institutionalEmail, 
     courseLabel: placement.courseLabel,
     className: className,
     optionSubjects: optionSubjects,
+    birthdate: birthdate,
     student: student,
     contacts: contacts,
     institutionalEmail: institutionalEmail
@@ -133,7 +135,7 @@ function createStudentRegistryRow_(plan, googleUser) {
       '',
       false,
       false,
-      ''
+      plan.birthdate.date
     ]]);
 
     SpreadsheetApp.flush();
@@ -143,7 +145,8 @@ function createStudentRegistryRow_(plan, googleUser) {
         cleanText_(values[1]).toLowerCase() !== plan.institutionalEmail ||
         !cleanText_(values[2]) ||
         cleanText_(values[2]).indexOf('#') === 0 ||
-        !studentRegistryOptionsMatch_(values, plan.optionSubjects)) {
+        !studentRegistryOptionsMatch_(values, plan.optionSubjects) ||
+        normalizeStudentBirthdateValue_(sheet.getRange(rowNumber, 27).getValue()) !== plan.birthdate.iso) {
       throw new Error('No s ha pogut verificar el registre creat a Dades alumnes.');
     }
 
@@ -153,7 +156,8 @@ function createStudentRegistryRow_(plan, googleUser) {
       displayName: cleanText_(values[2]),
       institutionalEmail: cleanText_(values[1]).toLowerCase(),
       className: plan.className,
-      optionSubjects: plan.optionSubjects
+      optionSubjects: plan.optionSubjects,
+      birthdate: plan.birthdate.iso
     };
   } finally {
     lock.releaseLock();
@@ -209,6 +213,54 @@ function studentRegistryOptionsMatch_(rowValues, optionSubjects) {
   return optionSubjects.every(function(optionSubject) {
     return cleanText_(rowValues[optionSubject.column - 1]) === optionSubject.value;
   });
+}
+
+function normalizeStudentBirthdateValue_(value) {
+  if (Object.prototype.toString.call(value) === '[object Date]' && !isNaN(value.getTime())) {
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+
+  const text = cleanText_(value);
+  let match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (match) return match[1] + '-' + match[2] + '-' + match[3];
+
+  match = /^(\d{2})[\/-](\d{2})[\/-](\d{4})$/.exec(text);
+  if (match) return match[3] + '-' + match[2] + '-' + match[1];
+
+  return text;
+}
+
+function parseStudentBirthdate_(value) {
+  const iso = normalizeStudentBirthdateValue_(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) {
+    throw new Error('La data de naixement es obligatoria i ha de ser valida.');
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day, 12, 0, 0);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    throw new Error('La data de naixement no es valida.');
+  }
+
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
+  if (date.getTime() > today.getTime()) {
+    throw new Error('La data de naixement no pot ser futura.');
+  }
+
+  return {
+    iso: iso,
+    date: date
+  };
+}
+
+function formatStudentBirthdateForDisplay_(value) {
+  const iso = normalizeStudentBirthdateValue_(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return match ? match[3] + '/' + match[2] + '/' + match[1] : (iso || '-');
 }
 
 function getGoogleUserForStudentRegistry_(institutionalEmail) {

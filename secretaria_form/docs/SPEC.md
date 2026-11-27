@@ -101,6 +101,7 @@ One row is appended per submitted student.
 | `surname1` | Yes | `Cognom 1` |
 | `surname2` | Yes as a sheet header, optional value | `Cognom 2` |
 | `level` | Yes | `Nivell` selected from `new_student_config.courses` |
+| `birthdate` | Yes | Mandatory `Data de naixement`, stored as `YYYY-MM-DD`. The script creates this header at the end of the table when the new-student form is first opened after deployment, or immediately before submission if still absent. |
 | `comment` | Yes as a sheet header, optional value | `Comentaris` |
 | `managed` | No write on submit | Left empty/null until the admin panel completes processing. |
 
@@ -220,6 +221,7 @@ Student validation:
 - `surname1` is required.
 - `level` is required.
 - `level` must match a configured `courses` value from `Dinantia -> new_student_config`.
+- `birthdate` is required, must be a real calendar date in `YYYY-MM-DD` form, and cannot be in the future.
 
 Contact validation:
 
@@ -243,7 +245,7 @@ Accepted Spanish local numbers must have 9 digits and start with `6`, `7`, `8`, 
 
 When the browser submits the form:
 
-1. Browser validates required fields, email shape, and phone format.
+1. Browser validates required fields, birthdate presence, email shape, and phone format.
 2. Browser calls `submitNewStudentForm(payload)`.
 3. Server repeats access control.
 4. Server reads configured courses from `Dinantia -> new_student_config`.
@@ -251,10 +253,11 @@ When the browser submits the form:
 6. Server validates and sanitizes contact data.
 7. Server verifies that the selected level exists in config.
 8. Server opens the `Dinantia` logical table spreadsheet through the registry.
-9. Server appends one row to `new_student_form`.
-10. Server appends contact rows to `new_student_form_contacts`.
-11. Server sends a notification email.
-12. Browser displays success and clears the form.
+9. Server ensures the `birthdate` header exists at the end of `new_student_form`; opening the form normally performs this one-time migration earlier.
+10. Server appends one row to `new_student_form`, storing the birthdate as `YYYY-MM-DD`.
+11. Server appends contact rows to `new_student_form_contacts`.
+12. Server sends a notification email including the birthdate.
+13. Browser displays success and clears the form.
 
 ## Withdrawal Flow
 

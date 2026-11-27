@@ -48,6 +48,7 @@ Before creating external accounts, the panel verifies:
 3. The destination sheet has the expected A:AA schema.
 4. The student ID does not already exist in any supported destination sheet.
 5. Any selected option groups map to at most one value per destination option column.
+6. The source row contains a valid, non-future birthdate.
 
 For `Generar només usuari Dinantia`, the institutional Google account must already exist so its real creation date can be used as `Data alta`.
 
@@ -79,7 +80,7 @@ For `Generar només usuari Dinantia`, the institutional Google account must alre
 | X | `Correu no @iernestlluch.cat` | Blank. |
 | Y | `BaixaLogica` | Boolean `FALSE`. |
 | Z | `Problema alta` | Boolean `FALSE`. |
-| AA | `Data Naixement` | Blank for later completion. |
+| AA | `Data Naixement` | Mandatory birthdate from `new_student_form.birthdate`, written as a real spreadsheet date. |
 
 Duplicate contact emails are collapsed before writing V and W.
 
@@ -148,7 +149,7 @@ The new row receives:
 - Data validation copied from the preceding valid row.
 - The column C formula copied with `PASTE_FORMULA`, so the spreadsheet's native locale syntax is preserved.
 
-After writing, the panel flushes the spreadsheet and verifies ID, institutional email, the calculated display name, and every resolved option value. A formula error or mismatched value aborts the flow.
+After writing, the panel flushes the spreadsheet and verifies ID, institutional email, the calculated display name, every resolved option value, and the birthdate in AA. A formula error or mismatched value aborts the flow.
 
 ## Ordering And Completion
 
@@ -176,4 +177,4 @@ The duplicate check covers all ten allowed destination sheets, not only the expe
 - Registry insertion occurs only after Dinantia succeeds.
 - If registry insertion or its post-write verification fails, the request remains unmanaged and an error is shown.
 - External systems and Google Sheets do not provide a shared transaction. If Google and Dinantia succeed but the registry write fails, those external accounts are not automatically deleted.
-- Unknown fields such as birthdate, religion, and reception status remain blank for later completion. Option columns remain blank only when no recognized option group was selected.
+- Unknown fields such as religion and reception status remain blank for later completion. Option columns remain blank only when no recognized option group was selected. Older pending requests without `birthdate` cannot be processed until that source value is completed.

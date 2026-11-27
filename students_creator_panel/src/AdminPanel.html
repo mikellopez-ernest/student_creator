@@ -406,12 +406,14 @@
         td.innerHTML = [
           '<p class="student-name"></p>',
           '<p class="line"></p>',
+          '<p class="birthdate"></p>',
           '<p class="comment"></p>',
           '<div class="contacts"></div>'
         ].join('');
 
         td.querySelector('.student-name').textContent = row.fullName;
         td.querySelector('.line').textContent = row.level;
+        td.querySelector('.birthdate').textContent = 'Data de naixement: ' + (row.birthdate || 'pendent');
         const commentEl = td.querySelector('.comment');
         if (row.comment) {
           commentEl.textContent = 'Comentaris: ' + row.comment;

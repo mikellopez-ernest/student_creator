@@ -14,7 +14,7 @@ The web app reads pending rows from:
 
 | Logical table notation | Data |
 | --- | --- |
-| `Dinantia -> new_student_form` | Student rows. Uses `managed` to hide completed rows. |
+| `Dinantia -> new_student_form` | Student rows, including mandatory `birthdate`. Uses `managed` to hide completed rows. |
 | `Dinantia -> new_student_form_contacts` | Relative/contact rows linked by student `id`. |
 | `Dinantia -> new_student_config` | Routing config by course: `courses`, `email_coord`, `email_digi`. |
 | `Dades alumnes -> course sheet` | Permanent student registry row created after Dinantia succeeds. |
@@ -27,7 +27,7 @@ The panel shows:
 
 | Column | Behavior |
 | --- | --- |
-| `Dades de l'alumne` | Full name, level, comment, and every saved relative/contact. |
+| `Dades de l'alumne` | Full name, level, birthdate, comment, and every saved relative/contact. |
 | `Usuari iernestlluch` | Proposed editable `@iernestlluch.cat` email, prefix match search by `nom+cognom1`, and `Generar només correu`. |
 | `Usuari Dinantia` | Dinantia ID availability check, group autocomplete using groups fetched when the page loads, and `Generar només usuari dinantia`. |
 | `Generar` | Creates both users, creates the `Dades alumnes 2026-2027` row, sends the notification, and marks the source row as managed. Also includes `Arxivar`, which only sets `managed` to `TRUE`. |
@@ -46,6 +46,8 @@ The summary email includes the generated institutional address, the initial pass
 Only after that email is sent does the full `Generar` flow mark `managed` as `TRUE`. `Generar només usuari Dinantia` also creates the registry row, but does not mark the request as managed. `Generar només correu` does not create a registry row. Use `Arxivar` when the row should disappear after manual or partial handling.
 
 The registry integration supports `1r ESO`, `2n ESO`, `3r ESO`, `4t ESO`, `1r/2n BAT`, `1r/2n SMX`, `1r/2n PCC`, `PFI`, and `1r/2n AC`. The selected Dinantia groups must contain exactly one compatible class group. For `2n ESO`, `3r ESO`, and `4t ESO`, recognized Dinantia option groups also populate `Optativa` or `Opt1`/`Opt2`/`Opt3` in `Dades alumnes`; contradictory groups for the same option column are rejected. Duplicate student IDs are rejected across every supported destination sheet.
+
+The birthdate from `new_student_form.birthdate` is mandatory for account processing and is written as a real date to column AA (`Data Naixement`) in `Dades alumnes`. Older pending rows without a birthdate remain visible as `pendent`, but creation is blocked until the source row is completed.
 
 Contact phone numbers are normalized and validated again before Dinantia creation, so older pending rows still send valid `+34` format to the API.
 

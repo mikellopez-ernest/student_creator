@@ -13,6 +13,9 @@ function doGet(event) {
   const appUrl = ScriptApp.getService().getUrl();
 
   if (view === 'new-student') {
+    const dinantiaSpreadsheet = openLogicalTableSpreadsheet_(NEW_STUDENT_TABLE_NAME_);
+    ensureStudentBirthdateHeader_(getRequiredSheet_(dinantiaSpreadsheet, NEW_STUDENT_SHEET_NAME_));
+
     const newStudentTemplate = HtmlService.createTemplateFromFile('NewStudentForm');
     newStudentTemplate.appUrl = appUrl;
     newStudentTemplate.courses = getNewStudentConfig_().map(function(config) {
@@ -55,17 +58,19 @@ function submitNewStudentForm(payload) {
   const dinantiaSpreadsheet = openLogicalTableSpreadsheet_(NEW_STUDENT_TABLE_NAME_);
   const studentSheet = getRequiredSheet_(dinantiaSpreadsheet, NEW_STUDENT_SHEET_NAME_);
   const contactsSheet = getRequiredSheet_(dinantiaSpreadsheet, NEW_STUDENT_CONTACTS_SHEET_NAME_);
+  ensureStudentBirthdateHeader_(studentSheet);
   const commentHeader = getStudentCommentHeader_(studentSheet);
   const studentRow = {
     id: student.id,
     name: student.name,
     surname1: student.surname1,
     surname2: student.surname2,
-    level: student.level
+    level: student.level,
+    birthdate: student.birthdate
   };
   studentRow[commentHeader] = student.comment;
 
-  appendObjectByHeaders_(studentSheet, studentRow, ['id', 'name', 'surname1', 'surname2', 'level', commentHeader]);
+  appendObjectByHeaders_(studentSheet, studentRow, ['id', 'name', 'surname1', 'surname2', 'level', 'birthdate', commentHeader]);
 
   contacts.forEach(function(contact) {
     appendObjectByHeaders_(contactsSheet, {
@@ -95,6 +100,7 @@ function sanitizeStudentPayload_(payload) {
     surname1: cleanText_(raw.surname1),
     surname2: cleanText_(raw.surname2),
     level: cleanText_(raw.level),
+    birthdate: normalizeBirthdate_(raw.birthdate),
     comment: cleanText_(raw.comment)
   };
 
@@ -102,6 +108,7 @@ function sanitizeStudentPayload_(payload) {
   requireField_(student.name, 'Nom');
   requireField_(student.surname1, 'Cognom 1');
   requireField_(student.level, 'Nivell');
+  requireField_(student.birthdate, 'Data de naixement');
 
   return student;
 }
@@ -197,6 +204,21 @@ function getStudentCommentHeader_(studentSheet) {
   throw new Error('Required header not found in sheet "' + NEW_STUDENT_SHEET_NAME_ + '": comment');
 }
 
+function ensureStudentBirthdateHeader_(studentSheet) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+
+  try {
+    const headerIndexMap = getHeaderIndexMap_(studentSheet);
+    if (headerIndexMap[normalizeHeader_('birthdate')] !== undefined) return;
+
+    studentSheet.getRange(1, studentSheet.getLastColumn() + 1).setValue('birthdate');
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function sendNewStudentNotification_(student, contacts) {
   const recipients = uniqueEmails_([
     DIRECTIVE_TEAM_EMAIL_
@@ -219,6 +241,7 @@ function buildNewStudentNotificationBody_(student, contacts) {
     'Cognom 1: ' + student.surname1,
     'Cognom 2: ' + (student.surname2 || '-'),
     'Nivell: ' + student.level,
+    'Data de naixement: ' + formatBirthdateForDisplay_(student.birthdate),
     'Comentaris: ' + (student.comment || '-'),
     '',
     'Familiars:'
@@ -238,6 +261,35 @@ function buildNewStudentNotificationBody_(student, contacts) {
   }
 
   return lines.join('\n');
+}
+
+function normalizeBirthdate_(value) {
+  const text = cleanText_(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) {
+    throw new Error('La data de naixement no es valida.');
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day, 12, 0, 0);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    throw new Error('La data de naixement no es valida.');
+  }
+
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
+  if (date.getTime() > today.getTime()) {
+    throw new Error('La data de naixement no pot ser futura.');
+  }
+
+  return match[1] + '-' + match[2] + '-' + match[3];
+}
+
+function formatBirthdateForDisplay_(isoBirthdate) {
+  const parts = cleanText_(isoBirthdate).split('-');
+  return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : cleanText_(isoBirthdate);
 }
 
 function normalizePhone_(value) {

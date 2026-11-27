@@ -47,6 +47,7 @@ function getPendingStudentRows_() {
         surname1: cleanText_(row[studentHeaderMap.surname1]),
         surname2: cleanText_(row[studentHeaderMap.surname2]),
         level: cleanText_(row[studentHeaderMap.level]),
+        birthdate: getStudentBirthdateFromRow_(row, studentHeaderMap),
         comment: getStudentCommentFromRow_(row, studentHeaderMap),
         managed: row[studentHeaderMap.managed]
       };
@@ -393,6 +394,7 @@ function getStudentContextByRow_(rowNumber) {
     surname1: cleanText_(row[studentHeaderMap.surname1]),
     surname2: cleanText_(row[studentHeaderMap.surname2]),
     level: cleanText_(row[studentHeaderMap.level]),
+    birthdate: getStudentBirthdateFromRow_(row, studentHeaderMap),
     comment: getStudentCommentFromRow_(row, studentHeaderMap),
     managed: row[studentHeaderMap.managed]
   };
@@ -429,6 +431,7 @@ function validateBaseStudentAndContacts_(student, contacts) {
   requireField_(student.name, 'Nom');
   requireField_(student.surname1, 'Cognom 1');
   requireField_(student.level, 'Nivell');
+  parseStudentBirthdate_(student.birthdate);
 
   contacts.forEach(function(contact, index) {
     requireField_(contact.fullName, 'Nom complet familiar ' + (index + 1));
@@ -476,6 +479,11 @@ function getStudentCommentFromRow_(row, headerMap) {
   if (headerMap.comment !== undefined) return cleanText_(row[headerMap.comment]);
   if (headerMap.comments !== undefined) return cleanText_(row[headerMap.comments]);
   return '';
+}
+
+function getStudentBirthdateFromRow_(row, headerMap) {
+  if (headerMap.birthdate === undefined) return '';
+  return normalizeStudentBirthdateValue_(row[headerMap.birthdate]);
 }
 
 function requireField_(value, label) {
@@ -627,6 +635,7 @@ function buildStudentCreatedNotificationBody_(student, contacts, institutionalEm
     'Cognom 1: ' + student.surname1,
     'Cognom 2: ' + (student.surname2 || '-'),
     'Nivell: ' + student.level,
+    'Data de naixement: ' + formatStudentBirthdateForDisplay_(student.birthdate),
     'Comentaris: ' + (student.comment || '-'),
     '',
     'Usuari iernestlluch:',

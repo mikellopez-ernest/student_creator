@@ -263,6 +263,11 @@
                 <option value="">Selecciona una opció</option>
               </select>
             </label>
+
+            <label>
+              <span class="label-text">Data de naixement <span class="required">*</span></span>
+              <input name="birthdate" type="date" autocomplete="bday" required>
+            </label>
           </div>
         </fieldset>
 
@@ -406,6 +411,7 @@
           surname1: formData.get('surname1'),
           surname2: formData.get('surname2'),
           level: formData.get('level'),
+          birthdate: formData.get('birthdate'),
           comment: formData.get('comment'),
           contacts: contacts
         };

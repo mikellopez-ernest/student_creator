@@ -66,6 +66,7 @@ Source table for submitted student rows.
 | `surname1` | Yes | First surname. |
 | `surname2` | Yes as a header, optional value | Second surname. |
 | `level` | Yes | Selected course/level. Must match `new_student_config.courses`. |
+| `birthdate` | Required for processing | Student birthdate from `secretaria_form`, normally stored as `YYYY-MM-DD`. Date-valued Sheets cells and `DD/MM/YYYY` text are also normalized when read. |
 | `comment` | Yes as a header, optional value | Free-text comment submitted in `secretaria_form`; displayed in the panel. |
 | `managed` | Yes | Processing flag. Rows are displayed while this is not boolean/string `TRUE`. |
 
@@ -157,7 +158,7 @@ Table columns:
 
 | Column | Behavior |
 | --- | --- |
-| `Dades de l'alumne` | Shows full student name, level, optional comment, and contacts. Contact full name, phone, and email are editable. |
+| `Dades de l'alumne` | Shows full student name, level, birthdate, optional comment, and contacts. Contact full name, phone, and email are editable. |
 | `Usuari iernestlluch` | Shows proposed editable institutional email, `Comprova` prefix search, and `Generar només correu`. |
 | `Usuari Dinantia` | Shows Dinantia ID, `Comprova`, group autocomplete with selected group chips, and `Generar només usuari dinantia`. |
 | `Generar` | Starts the full external account creation flow. Also contains `Arxivar`, which only sets `managed` to `TRUE`. |
@@ -173,7 +174,7 @@ When the page opens:
 5. Server groups contacts by student `id`.
 6. Server filters out rows where `managed` parses as `TRUE`.
 7. Server fetches all Dinantia groups with pagination.
-8. Browser renders rows, including `comment` when present, and keeps the group list in memory for local autocomplete.
+8. Browser renders rows, including birthdate and `comment` when present, and keeps the group list in memory for local autocomplete.
 
 Pending-row rule:
 
@@ -493,6 +494,7 @@ The email includes:
 - Second surname
 - Level
 - Comment, or `-`
+- Birthdate
 - Generated institutional email
 - Selected Dinantia group IDs and labels
 - `Dades alumnes` destination sheet, row number, class, and resolved option subjects
