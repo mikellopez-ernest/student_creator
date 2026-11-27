@@ -99,7 +99,7 @@ Course routing configuration.
 
 Permanent student rows are written to `1r ESO`, `2n ESO`, `3r ESO`, `4t ESO`, `1r Batx`, `2n Batx`, `SMX`, `PCC`, `PFI`, or `AC`.
 
-The exact level mapping, column mapping, formatting behavior, duplicate protection, and failure model are specified in `docs/STUDENT_REGISTRY_CREATION.md`.
+The exact level mapping, column mapping, formatting behavior, duplicate protection, and failure model are specified in `docs/STUDENT_REGISTRY_CREATION.md`. For `2n ESO` and `3r ESO`, recognized selected Dinantia option groups populate column P (`Optativa`). For `4t ESO`, they populate P:R (`Opt1`, `Opt2`, `Opt3`). More than one recognized group for the same option column is rejected before account creation.
 
 ## Access Control
 
@@ -321,12 +321,12 @@ Server sequence:
 12. Check Dinantia account ID availability.
 13. Validate selected Dinantia group IDs against the fetched group list.
 14. Validate contact names, emails, phones, and relations.
-15. Resolve and validate the `Dades alumnes` destination sheet and selected class group.
+15. Resolve and validate the `Dades alumnes` destination sheet, selected class group, and option-subject groups.
 16. Reject the student ID if it already exists in any supported registry sheet.
 17. Write corrected contact values back to `new_student_form_contacts`.
 18. Create the Google Workspace user.
 19. Create the Dinantia student account.
-20. Create and verify the `Dades alumnes` row.
+20. Create and verify the `Dades alumnes` row, including resolved option-subject values.
 21. Send completion notification email.
 22. Set `new_student_form.managed` to `TRUE`.
 
@@ -390,11 +390,11 @@ Server sequence:
 10. Check Dinantia account ID availability.
 11. Validate selected Dinantia group IDs against the fetched group list.
 12. Require the referenced institutional Google account to exist.
-13. Resolve and validate the `Dades alumnes` destination and class group.
+13. Resolve and validate the `Dades alumnes` destination, class group, and option-subject groups.
 14. Reject duplicate student IDs across all supported registry sheets.
 15. Write corrected contact values back to `new_student_form_contacts`.
 16. Create the Dinantia student account.
-17. Create and verify the `Dades alumnes` row.
+17. Create and verify the `Dades alumnes` row, including resolved option-subject values.
 18. Return success without setting `managed` to `TRUE`.
 
 ### `Arxivar`
@@ -494,7 +494,7 @@ The email includes:
 - Comment, or `-`
 - Generated institutional email
 - Selected Dinantia group IDs and labels
-- `Dades alumnes` destination sheet, row number, and class
+- `Dades alumnes` destination sheet, row number, class, and resolved option subjects
 - Every contact full name, email, phone, and relation
 
 ## Logging
@@ -568,7 +568,7 @@ OAuth scopes:
 | `src/AccessControl.js` | Shared role/email access decision, no-access page, and permission helper. |
 | `src/Workspace.js` | Google Workspace user operations and compatibility wrapper for server-side access checks. |
 | `src/DinantiaClient.js` | Dinantia API client, group loading, account checks, student creation. |
-| `src/StudentRegistry.js` | `Dades alumnes` placement, schema checks, duplicate protection, row creation, and post-write verification. |
+| `src/StudentRegistry.js` | `Dades alumnes` placement, class and option-group mapping, schema checks, duplicate protection, row creation, and post-write verification. |
 | `src/Database.js` | Shared spreadsheet registry and header helpers. |
 | `src/Config.js` | Local constants: sheet names, OU paths, domains, defaults. |
 | `src/Debug.js` | Safe structured logging helpers. |

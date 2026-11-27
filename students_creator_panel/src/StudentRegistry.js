@@ -11,21 +11,65 @@ const STUDENT_REGISTRY_ALLOWED_SHEETS_ = [
   'AC'
 ];
 
+const STUDENT_REGISTRY_OPTION_MAPPINGS_ = [
+  { sheetName: '2n ESO', column: 16, header: 'Optativa', groupId: '2n Francès 1', value: 'Francès 1' },
+  { sheetName: '2n ESO', column: 16, header: 'Optativa', groupId: '2n Francès 2', value: 'Francès 2' },
+  { sheetName: '2n ESO', column: 16, header: 'Optativa', groupId: '2n Digitalització 1', value: 'Digitalització 1' },
+  { sheetName: '2n ESO', column: 16, header: 'Optativa', groupId: '2n Digitalització 2', value: 'Digitalització 2' },
+  { sheetName: '2n ESO', column: 16, header: 'Optativa', groupId: '2n Digitalització 3', value: 'Digitalització 3' },
+
+  { sheetName: '3r ESO', column: 16, header: 'Optativa', groupId: '3r Art i Creativitat 1', value: 'Art i Creativitat 1' },
+  { sheetName: '3r ESO', column: 16, header: 'Optativa', groupId: '3r Art i creativitat 2', value: 'Art i Creativitat 2' },
+  { sheetName: '3r ESO', column: 16, header: 'Optativa', groupId: '3r Emprenedoria', value: 'Emprenedoria' },
+  { sheetName: '3r ESO', column: 16, header: 'Optativa', groupId: '3r Ciència en acció', value: 'Ciència en acció' },
+  { sheetName: '3r ESO', column: 16, header: 'Optativa', groupId: '3r Francès', value: 'Francès' },
+  { sheetName: '3r ESO', column: 16, header: 'Optativa', groupId: '3r Robòtica i programació 1', value: 'Robòtica i programació 1' },
+  { sheetName: '3r ESO', column: 16, header: 'Optativa', groupId: '3r Robòtica i programació 2', value: 'Robòtica i programació 2' },
+
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: '4t Econ1', value: 'Econ1' },
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: '4t Econ2', value: 'Econ2' },
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: '4t Econ3', value: 'Econ3' },
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: '4t FiQ1', value: 'FiQ1' },
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: '4t FiQ2', value: 'FIQ2' },
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: 'ESO-4T--OPT0', value: 'FiQ3' },
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: '4t Llatí', value: 'Llatí' },
+  { sheetName: '4t ESO', column: 16, header: 'Opt1', groupId: '4t Música', value: 'Música' },
+
+  { sheetName: '4t ESO', column: 17, header: 'Opt2', groupId: '4t Emprenedoria1', value: 'Emprenedoria1' },
+  { sheetName: '4t ESO', column: 17, header: 'Opt2', groupId: '4t Emprenedoria2', value: 'Emprenedoria2' },
+  { sheetName: '4t ESO', column: 17, header: 'Opt2', groupId: '4t Filos', value: 'Filos' },
+  { sheetName: '4t ESO', column: 17, header: 'Opt2', groupId: '4t Tecno1', value: 'Tecno1' },
+  { sheetName: '4t ESO', column: 17, header: 'Opt2', groupId: '4t Tecno2', value: 'Tecno2' },
+  { sheetName: '4t ESO', column: 17, header: 'Opt2', groupId: '4t ViP1', value: 'ViP1' },
+  { sheetName: '4t ESO', column: 17, header: 'Opt2', groupId: '4t ViP2', value: 'ViP2' },
+
+  { sheetName: '4t ESO', column: 18, header: 'Opt3', groupId: '4t Teatre', value: 'Teatre' },
+  { sheetName: '4t ESO', column: 18, header: 'Opt3', groupId: '4t Francès', value: 'Francès' },
+  { sheetName: '4t ESO', column: 18, header: 'Opt3', groupId: '4t Digi 1', value: 'Inform1' },
+  { sheetName: '4t ESO', column: 18, header: 'Opt3', groupId: '4t Digi 2', value: 'Inform2' },
+  { sheetName: '4t ESO', column: 18, header: 'Opt3', groupId: '4t Digi 3', value: 'Inform3' },
+  { sheetName: '4t ESO', column: 18, header: 'Opt3', groupId: '4t BiG1', value: 'BiG1' },
+  { sheetName: '4t ESO', column: 18, header: 'Opt3', groupId: '4t BiG2', value: 'BiG2' }
+];
+
 function prepareStudentRegistryCreation_(student, contacts, institutionalEmail, groupIds, dinantiaGroups) {
   const placement = getStudentRegistryPlacement_(student.level);
   const className = resolveStudentRegistryClass_(placement, groupIds, dinantiaGroups);
+  const optionSubjects = resolveStudentRegistryOptions_(placement.sheetName, groupIds);
   const spreadsheet = openLogicalTableSpreadsheet_(CONFIG_.studentRegistryLogicalTable);
 
   assertStudentRegistryIdAvailable_(spreadsheet, student.id);
 
   const sheet = getRequiredSheet_(spreadsheet, placement.sheetName);
   validateStudentRegistrySchema_(sheet);
+  validateStudentRegistryOptionSchema_(sheet, optionSubjects);
 
   return {
     spreadsheet: spreadsheet,
     sheetName: placement.sheetName,
     courseLabel: placement.courseLabel,
     className: className,
+    optionSubjects: optionSubjects,
     student: student,
     contacts: contacts,
     institutionalEmail: institutionalEmail
@@ -41,6 +85,7 @@ function createStudentRegistryRow_(plan, googleUser) {
 
     const sheet = getRequiredSheet_(plan.spreadsheet, plan.sheetName);
     validateStudentRegistrySchema_(sheet);
+    validateStudentRegistryOptionSchema_(sheet, plan.optionSubjects);
 
     const target = getStudentRegistryTargetRow_(sheet);
     const rowNumber = target.rowNumber;
@@ -81,6 +126,7 @@ function createStudentRegistryRow_(plan, googleUser) {
       '',
       ''
     ]]);
+    writeStudentRegistryOptions_(sheet, rowNumber, plan.optionSubjects);
     sheet.getRange(rowNumber, 22, 1, 6).setValues([[
       contactEmails[0] || '',
       contactEmails[1] || '',
@@ -96,7 +142,8 @@ function createStudentRegistryRow_(plan, googleUser) {
     if (cleanText_(values[0]) !== plan.student.id ||
         cleanText_(values[1]).toLowerCase() !== plan.institutionalEmail ||
         !cleanText_(values[2]) ||
-        cleanText_(values[2]).indexOf('#') === 0) {
+        cleanText_(values[2]).indexOf('#') === 0 ||
+        !studentRegistryOptionsMatch_(values, plan.optionSubjects)) {
       throw new Error('No s ha pogut verificar el registre creat a Dades alumnes.');
     }
 
@@ -105,11 +152,63 @@ function createStudentRegistryRow_(plan, googleUser) {
       rowNumber: rowNumber,
       displayName: cleanText_(values[2]),
       institutionalEmail: cleanText_(values[1]).toLowerCase(),
-      className: plan.className
+      className: plan.className,
+      optionSubjects: plan.optionSubjects
     };
   } finally {
     lock.releaseLock();
   }
+}
+
+function resolveStudentRegistryOptions_(sheetName, groupIds) {
+  const selected = {};
+  groupIds.forEach(function(groupId) {
+    selected[groupId] = true;
+  });
+
+  const matchesByColumn = {};
+  STUDENT_REGISTRY_OPTION_MAPPINGS_.forEach(function(mapping) {
+    if (mapping.sheetName !== sheetName || !selected[mapping.groupId]) return;
+    if (!matchesByColumn[mapping.column]) matchesByColumn[mapping.column] = [];
+    matchesByColumn[mapping.column].push(mapping);
+  });
+
+  return Object.keys(matchesByColumn).map(function(columnNumber) {
+    const matches = matchesByColumn[columnNumber];
+    if (matches.length > 1) {
+      throw new Error(
+        'S han seleccionat diverses optatives per a la columna ' + matches[0].header +
+        ' de Dades alumnes: ' + matches.map(function(item) { return item.value; }).join(', ') + '.'
+      );
+    }
+    return matches[0];
+  }).sort(function(a, b) {
+    return a.column - b.column;
+  });
+}
+
+function validateStudentRegistryOptionSchema_(sheet, optionSubjects) {
+  optionSubjects.forEach(function(optionSubject) {
+    const actualHeader = sheet.getRange(1, optionSubject.column).getDisplayValue();
+    if (normalizeHeader_(actualHeader) !== normalizeHeader_(optionSubject.header)) {
+      throw new Error(
+        'Estructura inesperada al full ' + sheet.getName() +
+        ', columna ' + optionSubject.column + ': s esperava ' + optionSubject.header + '.'
+      );
+    }
+  });
+}
+
+function writeStudentRegistryOptions_(sheet, rowNumber, optionSubjects) {
+  optionSubjects.forEach(function(optionSubject) {
+    sheet.getRange(rowNumber, optionSubject.column).setValue(optionSubject.value);
+  });
+}
+
+function studentRegistryOptionsMatch_(rowValues, optionSubjects) {
+  return optionSubjects.every(function(optionSubject) {
+    return cleanText_(rowValues[optionSubject.column - 1]) === optionSubject.value;
+  });
 }
 
 function getGoogleUserForStudentRegistry_(institutionalEmail) {

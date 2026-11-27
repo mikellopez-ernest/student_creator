@@ -640,6 +640,11 @@ function buildStudentCreatedNotificationBody_(student, contacts, institutionalEm
     'Full: ' + studentRegistry.sheetName,
     'Fila: ' + studentRegistry.rowNumber,
     'Classe: ' + studentRegistry.className,
+    'Optatives: ' + (studentRegistry.optionSubjects.length
+      ? studentRegistry.optionSubjects.map(function(item) {
+        return item.header + ': ' + item.value;
+      }).join(' | ')
+      : '-'),
     '',
     'Familiars:'
   ];

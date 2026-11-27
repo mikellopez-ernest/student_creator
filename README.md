@@ -9,7 +9,7 @@ Each Apps Script project lives in its own folder, with its own source files, cla
 | Folder | Apps Script project | Purpose |
 | --- | --- | --- |
 | `secretaria_form/` | `secretaria_form` | Internal student-management app for submitting new-student requests and processing student withdrawals. |
-| `students_creator_panel/` | `students_creator_panel` | Protected panel for creating Google Workspace users, Dinantia students, and their rows in `Dades alumnes 2026-2027`. |
+| `students_creator_panel/` | `students_creator_panel` | Protected panel for creating Google Workspace users, Dinantia students, and their rows in `Dades alumnes 2026-2027`, including option subjects derived from selected Dinantia groups. |
 
 ## Stable Web Apps
 

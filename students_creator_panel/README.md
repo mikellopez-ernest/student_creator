@@ -44,7 +44,7 @@ The summary email includes the generated institutional address, the initial pass
 
 Only after that email is sent does the full `Generar` flow mark `managed` as `TRUE`. `Generar només usuari Dinantia` also creates the registry row, but does not mark the request as managed. `Generar només correu` does not create a registry row. Use `Arxivar` when the row should disappear after manual or partial handling.
 
-The registry integration supports `1r ESO`, `2n ESO`, `3r ESO`, `4t ESO`, `1r/2n BAT`, `1r/2n SMX`, `1r/2n PCC`, `PFI`, and `1r/2n AC`. The selected Dinantia groups must contain exactly one compatible class group. Duplicate student IDs are rejected across every supported destination sheet.
+The registry integration supports `1r ESO`, `2n ESO`, `3r ESO`, `4t ESO`, `1r/2n BAT`, `1r/2n SMX`, `1r/2n PCC`, `PFI`, and `1r/2n AC`. The selected Dinantia groups must contain exactly one compatible class group. For `2n ESO`, `3r ESO`, and `4t ESO`, recognized Dinantia option groups also populate `Optativa` or `Opt1`/`Opt2`/`Opt3` in `Dades alumnes`; contradictory groups for the same option column are rejected. Duplicate student IDs are rejected across every supported destination sheet.
 
 Contact phone numbers are normalized and validated again before Dinantia creation, so older pending rows still send valid `+34` format to the API.
 
