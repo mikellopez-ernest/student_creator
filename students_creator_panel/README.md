@@ -16,7 +16,7 @@ The web app reads pending rows from:
 | --- | --- |
 | `Dinantia -> new_student_form` | Student rows, including mandatory `birthdate`. Uses `managed` to hide completed rows. |
 | `Dinantia -> new_student_form_contacts` | Relative/contact rows linked by student `id`. |
-| `Dinantia -> new_student_config` | Routing config by course: `courses`, `email_coord`, `email_digi`. |
+| `Dinantia -> new_student_config` | Routing config by course: `courses`, `email_coord`, `email_digi`, `email_ori`. |
 | `Dades alumnes -> course sheet` | Permanent student registry row created after Dinantia succeeds. |
 
 Rows are shown while `managed` is not `TRUE`. After the full creation process succeeds, or when the user clicks `Arxivar`, the panel writes `TRUE` to `managed`.
@@ -40,6 +40,11 @@ After the Google Workspace user, Dinantia user, and student-registry row are cre
 - `secretaria@iernestlluch.cat`
 - The selected course's `email_coord`
 - The selected course's `email_digi`
+- The selected course's `email_ori`, when populated (validated before account creation)
+- The assigned class tutor's institutional email from `Càrrega lectiva -> carrecs / professors`
+- `borjadonet@iernestlluch.cat` when the selected groups include `ACO` / `Aula d'acollida`, in addition to the class tutor
+
+The tutor is resolved from the selected Dinantia class, for example `1r ESO A` → `Tutoria 1ESO A` or `BATX 1r A` → `Tutoria 1BAT A`. SMX/PCC classes use `Tutoria SMX1/2` and `Tutoria PCC1/2`; AC classes use `Tutoria AACC1/2`; PFI uses `Tutoria PFI`. The assigned name in `carrecs` is matched to column Q of `professors`, with the institutional email read from column L. Tutor lookup and email validation happen before contacts or accounts are changed. Missing assignments, missing/ambiguous emails, or invalid emails stop creation with an explanatory error. All recipient addresses are deduplicated.
 
 The summary email includes the generated institutional address, the initial password `institut`, and the destination sheet, row, and class in `Dades alumnes 2026-2027`.
 

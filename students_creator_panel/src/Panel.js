@@ -163,6 +163,8 @@ function createStudentAccounts(request) {
       className: studentRegistryPlan.className
     });
 
+    studentConfig.tutorEmails = getStudentClassTutorEmails_(studentRegistryPlan.className);
+
     updateContactRows_(context.contactsSheet, contacts);
     logPanelStep_('createStudentAccounts:contactsUpdated', {
       rowNumber: rowNumber,
@@ -563,7 +565,7 @@ function updateContactRows_(contactsSheet, contacts) {
 function getNewStudentConfigByCourse_(course) {
   const dinantiaSpreadsheet = openLogicalTableSpreadsheet_(CONFIG_.dinantiaLogicalTable);
   const sheet = getRequiredSheet_(dinantiaSpreadsheet, CONFIG_.configSheetName);
-  const headerMap = requireHeaders_(sheet, ['courses', 'email_coord', 'email_digi']);
+  const headerMap = requireHeaders_(sheet, ['courses', 'email_coord', 'email_digi', 'email_ori']);
   const lastRow = sheet.getLastRow();
   const selectedCourse = cleanText_(course);
 
@@ -577,7 +579,8 @@ function getNewStudentConfigByCourse_(course) {
       return {
         course: cleanText_(row[headerMap.courses]),
         emailCoord: cleanText_(row[headerMap.email_coord]).toLowerCase(),
-        emailDigi: cleanText_(row[headerMap.email_digi]).toLowerCase()
+        emailDigi: cleanText_(row[headerMap.email_digi]).toLowerCase(),
+        emailOri: cleanText_(row[headerMap.email_ori]).toLowerCase()
       };
     })
     .find(function(row) {
@@ -590,6 +593,7 @@ function getNewStudentConfigByCourse_(course) {
 
   requireValidEmail_(match.emailCoord, 'email_coord');
   requireValidEmail_(match.emailDigi, 'email_digi');
+  if (match.emailOri) requireValidEmail_(match.emailOri, 'email_ori');
 
   return match;
 }
@@ -599,8 +603,9 @@ function sendStudentCreatedNotification_(student, contacts, institutionalEmail, 
     CONFIG_.directiveTeamEmail,
     CONFIG_.secretariaEmail,
     studentConfig.emailCoord,
-    studentConfig.emailDigi
-  ]);
+    studentConfig.emailDigi,
+    studentConfig.emailOri
+  ].concat(studentConfig.tutorEmails, getTransversalGroupNotificationEmails_(groupIds, dinantiaGroups)));
 
   MailApp.sendEmail({
     to: recipients.join(','),
@@ -614,6 +619,17 @@ function sendStudentCreatedNotification_(student, contacts, institutionalEmail, 
       studentRegistry
     )
   });
+}
+
+function getTransversalGroupNotificationEmails_(groupIds, dinantiaGroups) {
+  const isAulaAcollida = function(value) {
+    const key = normalizeHeader_(value).replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
+    return key === 'aco' || key === "aula d'acollida";
+  };
+  const selected = groupIds.some(isAulaAcollida) || dinantiaGroups.some(function(group) {
+    return groupIds.indexOf(group.id) !== -1 && [group.id, group.name, group.tag].some(isAulaAcollida);
+  });
+  return selected ? [CONFIG_.aulaAcollidaEmail] : [];
 }
 
 function buildStudentCreatedNotificationBody_(student, contacts, institutionalEmail, groupIds, dinantiaGroups, studentRegistry) {

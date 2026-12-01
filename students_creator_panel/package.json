@@ -4,6 +4,7 @@
   "private": true,
   "description": "Students creator admin panel Google Apps Script project managed with clasp.",
   "scripts": {
+    "test": "node --test tests/*.test.js",
     "login": "clasp login",
     "pull": "clasp pull",
     "push": "clasp push",

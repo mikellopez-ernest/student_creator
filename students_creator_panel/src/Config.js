@@ -11,5 +11,6 @@ const CONFIG_ = {
   configSheetName: 'new_student_config',
   directiveTeamEmail: 'equip_directiu@iernestlluch.cat',
   secretariaEmail: 'secretaria@iernestlluch.cat',
+  aulaAcollidaEmail: 'borjadonet@iernestlluch.cat',
   dinantiaDefaultBaseUrl: 'https://app.dinantia.com/api/web'
 };

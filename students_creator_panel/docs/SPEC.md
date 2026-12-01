@@ -95,6 +95,7 @@ Course routing configuration.
 | `courses` | Yes | Course/level value. Must match `new_student_form.level`. |
 | `email_coord` | Yes | Coordinator notification recipient for the selected course. |
 | `email_digi` | Yes | Digital coordinator notification recipient for the selected course. |
+| `email_ori` | Yes as a header, optional value | Additional notification recipient for the selected course. Nonblank values must be valid email addresses; blank values are skipped. |
 
 ### `Dades alumnes -> course sheets`
 
@@ -484,6 +485,13 @@ After both external accounts and the registry row are created, the panel sends a
 - `secretaria@iernestlluch.cat`
 - `email_coord` for the selected level in `new_student_config`
 - `email_digi` for the selected level in `new_student_config`
+- `email_ori` for the selected level in `new_student_config`, when populated; validated before accounts are created
+- The assigned class tutor's institutional email from `Càrrega lectiva -> professors`
+- `borjadonet@iernestlluch.cat` when the selected Dinantia groups include transversal group `ACO` / `Aula d'acollida`. Match the selected group by ID/code, name, or tag (case-insensitive, accepting straight or curly apostrophes). This adds a recipient alongside the class tutor; it does not change the student's class or tutor resolution. The address is deduplicated with all other recipients.
+
+Before writing contacts or creating accounts, the full creation flow resolves the tutor from the class already validated for the student registry. Class-to-role mappings are `1r/2n/3r/4t ESO A` → `Tutoria 1/2/3/4ESO A`, `BATX 1r/2n A` → `Tutoria 1/2BAT A`, `SMX 1r/2n` → `Tutoria SMX1/2`, `PCC 1r/2n` → `Tutoria PCC1/2`, `AC 1r/2n` → `Tutoria AACC1/2`, and `PFI` → `Tutoria PFI`. ESO and BAT mappings preserve the selected class letter.
+
+The resolver reads `carrecs` by headers `carrec` and `asignado?`, matches the exact tutor role ignoring case, accents, and repeated spaces, and supports comma-separated assigned teachers. Assigned names are resolved through the existing `professors` lookup (Q for full name, L for institutional email). Each teacher must resolve to exactly one valid email; a missing assignment or missing/ambiguous/invalid email stops the flow before any writes or account creation. Tutor emails are added to `To` and deduplicated with the existing recipients. No email is sent during this preflight.
 
 The email includes:
 
